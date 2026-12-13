@@ -12,7 +12,8 @@ from app.services.rebecca import RebeccaClient
 
 
 def _make_rebecca_client(handler) -> RebeccaClient:
-    client = RebeccaClient(base_url="https://rebecca.example.com", api_key="test-key")
+    client = RebeccaClient(api_key="test-key")
+    client.base_url = "https://rebecca.example.com"
     client._client = httpx.AsyncClient(
         base_url="https://rebecca.example.com",
         transport=httpx.MockTransport(handler),
@@ -27,11 +28,11 @@ class RebeccaAdapterTests(unittest.IsolatedAsyncioTestCase):
         orig = settings.panel_backend
         try:
             settings.panel_backend = "rebecca"
-            reb = build_panel_client(base_url="https://rebecca.example.com", api_key="k")
+            reb = build_panel_client(api_key="k")
             self.assertIsInstance(reb, RebeccaClient)
 
             settings.panel_backend = "pasarguard"
-            pg = build_panel_client(base_url="https://pg.example.com", api_key="k")
+            pg = build_panel_client(api_key="k")
             self.assertIs(type(pg), PasarGuardClient)
         finally:
             settings.panel_backend = orig
