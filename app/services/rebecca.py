@@ -9,6 +9,7 @@ bulk hosts, and node usage endpoints).
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote
 
@@ -118,6 +119,32 @@ def _normalize_rebecca_admin(admin: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _normalize_expire_ts(value: Any) -> int | None:
+    """Convert PasarGuard expire (int or ISO-8601 string) to integer Unix timestamp."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        ts = int(value)
+        return ts if ts > 0 else 0
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return None
+        if raw.isdigit():
+            ts = int(raw)
+            return ts if ts > 0 else 0
+        try:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return int(dt.timestamp())
+        except ValueError:
+            return None
+    return None
+
+
 def _translate_user_payload(payload: dict[str, Any]) -> dict[str, Any]:
     """Translate a PasarGuard user create/modify payload into Rebecca's schema."""
     out = dict(payload)
@@ -127,9 +154,17 @@ def _translate_user_payload(payload: dict[str, Any]) -> dict[str, Any]:
             out["service_id"] = int(group_ids[0])
         except (TypeError, ValueError):
             logger.debug("_translate_user_payload: ignoring non-int group_id %r", group_ids[0])
-    # Rebecca rejects unknown template fields if forwarded directly.
+    if "expire" in out:
+        ts = _normalize_expire_ts(out["expire"])
+        if ts is None:
+            out.pop("expire", None)
+        else:
+            out["expire"] = ts
+    # Drop PasarGuard-only keys that Rebecca rejects or ignores.
     out.pop("template_id", None)
     out.pop("user_template_id", None)
+    out.pop("proxy_settings", None)
+    out.pop("hwid_limit", None)
     if "disabled" in out and "status" not in out:
         disabled = bool(out.pop("disabled"))
         out["status"] = "disabled" if disabled else "active"
@@ -315,7 +350,13 @@ class RebeccaClient(PasarGuardClient):
 
     async def create_user(self, payload: dict) -> dict:
         body = _translate_user_payload(payload)
-        data = await self.request("POST", "/api/user", json=body)
+        if body.get("service_id") is not None:
+            path = "/api/v2/users"
+        else:
+            path = "/api/user"
+            if not body.get("proxies"):
+                body["proxies"] = {"vless": {}}
+        data = await self.request("POST", path, json=body)
         if not isinstance(data, dict):
             return {}
         self._remember_user(data)

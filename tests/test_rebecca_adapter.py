@@ -70,13 +70,14 @@ class RebeccaAdapterTests(unittest.IsolatedAsyncioTestCase):
                 detail = dict(users_store["ali"])
                 detail.pop("id", None)  # Rebecca UserDetail omits id in JSON
                 return httpx.Response(200, json=detail)
-            if request.method == "POST" and request.url.path == "/api/user":
+            if request.method == "POST" and request.url.path in ("/api/user", "/api/v2/users"):
                 created = {
                     "id": 99,
                     "username": body["username"],
                     "status": body.get("status", "active"),
                     "service_id": body.get("service_id"),
                     "data_limit": body.get("data_limit"),
+                    "expire": body.get("expire"),
                 }
                 users_store[created["username"]] = created
                 return httpx.Response(200, json=created)
@@ -105,13 +106,22 @@ class RebeccaAdapterTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(fetched["group_ids"], [7])
 
             created = await client.create_user_from_template(
-                {"username": "reza", "group_ids": [7], "template_id": 12, "data_limit": 5000}
+                {
+                    "username": "reza",
+                    "group_ids": [7],
+                    "template_id": 12,
+                    "data_limit": 5000,
+                    "expire": "2027-01-13T00:00:00Z",
+                    "proxy_settings": {},
+                }
             )
             self.assertEqual(created["id"], 99)
             self.assertEqual(created["group_ids"], [7])
-            post_call = [c for c in calls if c[0] == "POST" and c[1] == "/api/user"][0]
+            post_call = [c for c in calls if c[0] == "POST" and c[1] == "/api/v2/users"][0]
             self.assertEqual(post_call[2]["service_id"], 7)
+            self.assertIsInstance(post_call[2]["expire"], int)
             self.assertNotIn("template_id", post_call[2])
+            self.assertNotIn("proxy_settings", post_call[2])
 
             disabled = await client.set_disabled_by_id(42, True)
             self.assertEqual(disabled["status"], "disabled")
