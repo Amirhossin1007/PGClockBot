@@ -12,7 +12,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from app.services.pasarguard import PasarGuardError, is_panel_outage
+from app.services.pasarguard import PasarGuardError, build_panel_client, is_panel_outage
 from app.services.pg_read_cache import (
     CAPABILITY_OUTAGE_HOLD_SEC,
     CAPABILITY_OUTAGE_PATH,
@@ -456,7 +456,7 @@ async def resolve_platform_pg_capabilities(
         if own_client:
             # Temporary client for setup probe — do not touch global get_pg() singleton.
             # Prefer API key when provided; otherwise password grant.
-            client = PasarGuardClient(
+            client = build_panel_client(
                 username=uname,
                 password=pwd or None,
                 api_key=key or None,
