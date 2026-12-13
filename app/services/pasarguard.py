@@ -1361,11 +1361,22 @@ def _cached_client_ready(client: Any) -> bool:
     return bool(getattr(client, "_token", None) or getattr(client, "_api_key", None))
 
 
+def build_panel_client(**kwargs: Any) -> PasarGuardClient:
+    """Instantiate the configured panel client (``pasarguard`` or ``rebecca``)."""
+    backend = str(getattr(get_settings(), "panel_backend", "pasarguard") or "pasarguard").strip().lower()
+    if backend == "rebecca":
+        # Lazy import breaks the module cycle between pasarguard and rebecca.
+        from app.services.rebecca import RebeccaClient
+
+        return RebeccaClient(**kwargs)
+    return PasarGuardClient(**kwargs)
+
+
 def get_pg() -> PasarGuardClient:
-    """Platform owner PasarGuard client (env credentials)."""
+    """Platform owner panel client (env credentials)."""
     global _pg
     if _pg is None:
-        _pg = PasarGuardClient()
+        _pg = build_panel_client()
     return _pg
 
 
@@ -1518,7 +1529,7 @@ async def get_pg_for_reseller(session, reseller_user_id: int) -> PasarGuardClien
 
     api_key = decrypt_secret(getattr(profile, "pg_api_key_enc", None))
     if api_key:
-        client = PasarGuardClient(
+        client = build_panel_client(
             username=profile.pg_admin_username,
             api_key=api_key,
         )
@@ -1532,7 +1543,7 @@ async def get_pg_for_reseller(session, reseller_user_id: int) -> PasarGuardClien
             "علت محتمل: راه‌اندازی ناقص یا کلید رمزنگاری تغییر کرده. "
             "راه حل: ادمین اصلی از بخش نمایندگان کلید API یا رمز را ثبت/بازنشانی کند."
         )
-    client = PasarGuardClient(
+    client = build_panel_client(
         username=profile.pg_admin_username,
         password=password,
     )
@@ -1583,7 +1594,7 @@ async def get_pg_for_staff(
         return cached
     api_key = decrypt_secret(getattr(row, "pg_api_key_enc", None))
     if api_key:
-        client = PasarGuardClient(username=row.pg_username, api_key=api_key)
+        client = build_panel_client(username=row.pg_username, api_key=api_key)
         api_key = ""
         return await _authenticate_and_cache(_pg_staff_cache, cache_key, client)
     password = decrypt_secret(row.pg_admin_password_enc)
@@ -1593,7 +1604,7 @@ async def get_pg_for_staff(
             "علت محتمل: اعطای ناقص یا کلید رمزنگاری تغییر کرده. "
             "راه حل: ادمین اصلی از «ادمین‌ها» کلید API یا رمز ادمین فرعی را ثبت کند."
         )
-    client = PasarGuardClient(username=row.pg_username, password=password)
+    client = build_panel_client(username=row.pg_username, password=password)
     password = ""
     return await _authenticate_and_cache(_pg_staff_cache, cache_key, client)
 
@@ -1670,7 +1681,7 @@ async def get_pg_for_principal(
         return cached
     api_key = decrypt_secret(getattr(row, "pg_api_key_enc", None))
     if api_key:
-        client = PasarGuardClient(username=uname, api_key=api_key)
+        client = build_panel_client(username=uname, api_key=api_key)
         api_key = ""
         return await _authenticate_and_cache(_pg_principal_cache, cache_key, client)
     password = decrypt_secret(row.pg_password_enc)
@@ -1680,7 +1691,7 @@ async def get_pg_for_principal(
             "علت محتمل: provisioning ناقص یا کلید رمزنگاری تغییر کرده. "
             "راه حل: ادمین اصلی کلید API یا رمز Principal را ثبت کند."
         )
-    client = PasarGuardClient(username=uname, password=password)
+    client = build_panel_client(username=uname, password=password)
     # Local plaintext reference must not outlive token acquisition.
     password = ""
     return await _authenticate_and_cache(_pg_principal_cache, cache_key, client)

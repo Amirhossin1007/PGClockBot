@@ -128,6 +128,7 @@ class Settings(BaseSettings):
     )
 
     pg_base_url: str = Field(default="", alias="PG_BASE_URL")
+    panel_backend: str = Field(default="pasarguard", alias="PANEL_BACKEND")
     pg_subscription_path: str = Field(default="/sub", alias="PG_SUBSCRIPTION_PATH")
     pg_username: str = Field(default="", alias="PG_USERNAME")
     pg_password: str = Field(default="", alias="PG_PASSWORD")
@@ -181,6 +182,7 @@ class Settings(BaseSettings):
         "bot_token",
         "bot_username",
         "pg_base_url",
+        "panel_backend",
         "pg_subscription_path",
         "pg_username",
         "pg_password",
