@@ -199,6 +199,13 @@ class RebeccaClient(PasarGuardClient):
         super().__init__(*args, **kwargs)
         self._user_id_to_username: dict[int, str] = {}
 
+    async def _headers(self) -> dict[str, str]:
+        # Rebecca authenticates API keys (`rk_...`) via Authorization: Bearer.
+        if self._api_key:
+            await self._ensure_api_base()
+            return {"Authorization": f"Bearer {self._api_key}"}
+        return await super()._headers()
+
     def _remember_user(self, user: Any) -> None:
         if not isinstance(user, dict):
             return
