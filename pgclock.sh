@@ -72,7 +72,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 SERVICE_NAME="pgclockbot"
 # PGCLOCK_REPO (also read by get.sh) points installs at a fork or mirror.
-PGCLOCK_DEFAULT_REPO="https://github.com/Mrclocks/PGClockBot.git"
+PGCLOCK_DEFAULT_REPO="https://github.com/Amirhossin1007/PGClockBot.git"
 # Rollback point recorded by cmd_update before it stops the service.
 UPDATE_PREV_COMMIT=""
 UPDATE_PREV_BRANCH=""
@@ -2438,7 +2438,7 @@ cmd_uninstall() {
   printf '%s==========================================%s\n' "$G" "$N" > /dev/tty
   printf '  Removed: %s\n' "$root" > /dev/tty
   printf '  Reinstall:\n' > /dev/tty
-  printf '    bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)\n' > /dev/tty
+  printf '    bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)\n' > /dev/tty
   printf '%s==========================================%s\n\n' "$G" "$N" > /dev/tty
   exit 0
 }
@@ -2599,8 +2599,8 @@ cmd_help() {
     sudo bash scripts/install_global_cli.sh
 
   One-liner (clone OR update existing folder, then menu):
-    bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)
-    PGCLOCK_BRANCH=dev bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/dev/get.sh)
+    bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)
+    PGCLOCK_BRANCH=dev bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/dev/get.sh)
 
   Inside the project:
     bash get.sh

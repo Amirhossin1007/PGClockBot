@@ -50,13 +50,13 @@
 
 ### یک‌خطی (کانال پایدار / `main`)
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)
 ```
 
 نصب پیش‌فرض از **`main` (پایدار 0.8)** است. برای کانال توسعه:
 
 ```bash
-PGCLOCK_CHANNEL=dev bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/dev/get.sh)
+PGCLOCK_CHANNEL=dev bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/dev/get.sh)
 ```
 
 بعد از نصب، راه‌اندازی در مرورگر کامل می‌شود: `http://SERVER_IP:9000/` (یا دامنهٔ شما).
@@ -116,7 +116,7 @@ bash pgclock.sh help
 - اگر اتصال SSH یا ترمینال وسط آپدیت قطع شود (یا فرایند با سیگنال بسته شود)، نسخهٔ قبلی با همان قواعد بالا برگردانده می‌شود و نتیجه در `data/update-recover.log` ثبت می‌شود. همزمان فقط یک آپدیت اجرا می‌شود. اگر فرایند بی‌هشدار کشته شود (مثلاً `kill -9` یا قطع برق)، `pgclock status` پیام «آپدیت قبلی ناتمام مانده» را نشان می‌دهد؛ دوباره Update بزنید.
 - وقتی پنل روشن است، `get.sh` فقط فایل `pgclock.sh` را به آخرین نسخه می‌رساند (تا مدیر آپدیت همیشه نسخهٔ دارای بکاپ و برگشت باشد)؛ بقیهٔ کد تا زدن Update دست‌نخورده می‌ماند.
 - برای نصب یا آپدیت روی یک نسخهٔ ثابت، تگ یا شناسهٔ کامل کامیت را بدهید:
-  `PGCLOCK_REF=<tag-or-commit> bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)`
+  `PGCLOCK_REF=<tag-or-commit> bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)`
 
 ---
 

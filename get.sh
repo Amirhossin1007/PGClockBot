@@ -4,11 +4,11 @@
 # Default channel is main (stable 0.8). Development builds use PGCLOCK_CHANNEL=dev.
 #
 # Fresh or existing server (from any directory):
-#   bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)
-#   PGCLOCK_CHANNEL=dev bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/dev/get.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)
+#   PGCLOCK_CHANNEL=dev bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/dev/get.sh)
 #
 # Also works (TTY is reattached automatically):
-#   curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh | bash
 #
 # Or locally (inside / next to the repo):
 #   bash get.sh
@@ -17,7 +17,7 @@
 #
 set -euo pipefail
 
-REPO_URL="${PGCLOCK_REPO:-https://github.com/Mrclocks/PGClockBot.git}"
+REPO_URL="${PGCLOCK_REPO:-https://github.com/Amirhossin1007/PGClockBot.git}"
 DIR_NAME="${PGCLOCK_DIR:-PGClockBot}"
 # Channel: main (stable) or dev. PGCLOCK_CHANNEL aliases PGCLOCK_BRANCH.
 CHANNEL_FROM_ENV=0
@@ -228,7 +228,7 @@ ensure_repo() {
       err "Folder exists but is empty/incomplete and has no .git: ${ROOT}"
       err "Remove or rename it, then re-run:"
       err "  mv ${DIR_NAME} ${DIR_NAME}.bak.\$(date +%Y%m%d)"
-      err "  bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)"
+      err "  bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)"
       exit 1
     else
       warn "Folder exists without .git — re-cloning into place"
@@ -267,7 +267,7 @@ if [[ ! -f pgclock.sh ]]; then
   err "pgclock.sh still missing in ${ROOT}"
   err "Manual fix:"
   err "  cd ~ && mv ${DIR_NAME} ${DIR_NAME}.bak.\$(date +%Y%m%d)"
-  err "  bash <(curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockBot/main/get.sh)"
+  err "  bash <(curl -fsSL https://raw.githubusercontent.com/Amirhossin1007/PGClockBot/main/get.sh)"
   exit 1
 fi
 
