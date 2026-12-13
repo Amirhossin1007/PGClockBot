@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import unittest
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
 import httpx
 
@@ -23,6 +24,14 @@ def _make_rebecca_client(handler) -> RebeccaClient:
 
 
 class RebeccaAdapterTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self._safe_target_patch = patch.object(
+            PasarGuardClient,
+            "_ensure_safe_target",
+            new=AsyncMock(return_value=None),
+        )
+        self._safe_target_patch.start()
+        self.addCleanup(self._safe_target_patch.stop)
     def test_build_panel_client_selects_backend_from_settings(self) -> None:
         settings = get_settings()
         orig = settings.panel_backend
